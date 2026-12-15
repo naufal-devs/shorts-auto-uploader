@@ -1,0 +1,25 @@
+# Secrets & Credentials (NEVER COMMIT!)
+secrets/
+*.json
+!sample_config.json
+.env
+.env.local
+
+# Upload Logs & User Media
+upload_history.json
+*.xlsx
+*.csv
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+
+# Python & OS
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
