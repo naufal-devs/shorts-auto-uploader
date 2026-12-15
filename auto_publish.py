@@ -175,7 +175,7 @@ def main():
     parser.add_argument("--excel", default=os.getenv("EXCEL_PATH", ""), help="Optional Excel workbook path for batch uploads")
     parser.add_argument("--vid", nargs="+", help="One or more IDs when reading from --excel")
     parser.add_argument("--latest-rendered", action="store_true", help="Upload all rendered rows from --excel not yet uploaded")
-    parser.add_argument("--platforms", nargs="+", choices=["youtube", "tiktok"], default=["youtube"])
+    parser.add_argument("--platforms", nargs="+", default=["youtube"], help="youtube, tiktok, or both")
     parser.add_argument("--privacy", choices=["private", "unlisted", "public"], default=os.getenv("DEFAULT_PRIVACY", "private"))
     parser.add_argument("--tiktok-mode", choices=["inbox", "direct"], default="inbox")
     parser.add_argument("--tiktok-privacy", choices=["SELF_ONLY", "PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS"], default="SELF_ONLY")
@@ -187,6 +187,16 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
 
     args = parser.parse_args()
+    # Normalize space-separated or comma-separated platforms cleanly
+    norm_plats: list[str] = []
+    for p in args.platforms:
+        for tok in p.split(","):
+            tok = tok.strip().lower()
+            if tok and tok not in ("youtube", "tiktok"):
+                parser.error(f"Invalid platform '{tok}'. Choose from: youtube, tiktok")
+            if tok and tok not in norm_plats:
+                norm_plats.append(tok)
+    args.platforms = norm_plats or ["youtube"]
     if not args.file and not args.excel:
         parser.error("Provide --file <video.mp4> --title \"...\" OR --excel <workbook.xlsx>")
 
